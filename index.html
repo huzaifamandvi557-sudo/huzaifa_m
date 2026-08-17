@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Go For The Date - Quiz Game</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ff758c, #ff7eb3);
+      padding: 20px;
+    }
+
+    .quiz-container {
+      width: 100%;
+      max-width: 550px;
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .title {
+      text-align: center;
+      color: #ff4f81;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #777;
+      margin-bottom: 25px;
+    }
+
+    .progress-container {
+      width: 100%;
+      height: 10px;
+      background: #eee;
+      border-radius: 20px;
+      margin-bottom: 25px;
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff4f81, #ff758c);
+      transition: 0.3s;
+    }
+
+    .question-number {
+      color: #ff4f81;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .question {
+      font-size: 24px;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option {
+      padding: 15px;
+      border: 2px solid #eee;
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+      text-align: left;
+    }
+
+    .option:hover {
+      border-color: #ff4f81;
+      background: #fff1f5;
+      transform: translateY(-2px);
+    }
+
+    .option.selected {
+      background: #ff4f81;
+      color: white;
+      border-color: #ff4f81;
+    }
+
+    .next-btn {
+      width: 100%;
+      margin-top: 25px;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      background: #ff4f81;
+      color: white;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .next-btn:hover {
+      background: #e63f70;
+      transform: translateY(-2px);
+    }
+
+    .next-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .result {
+      text-align: center;
+      display: none;
+    }
+
+    .result h2 {
+      color: #ff4f81;
+      font-size: 32px;
+      margin-bottom: 15px;
+    }
+
+    .score {
+      font-size: 50px;
+      font-weight: bold;
+      color: #333;
+      margin: 20px 0;
+    }
+
+    .result-message {
+      color: #666;
+      font-size: 18px;
+      margin-bottom: 25px;
+    }
+
+    .restart-btn {
+      padding: 14px 30px;
+      border: none;
+      border-radius: 12px;
+      background: #ff4f81;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 600px) {
+      .quiz-container {
+        padding: 20px;
+      }
+
+      .question {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="quiz-container">
+
+    <!-- Quiz Section -->
+    <div id="quiz">
+
+      <h1 class="title">💖 Go For The Date</h1>
+
+      <p class="subtitle">
+        Let's see how well you understand dating!
+      </p>
+
+      <div class="progress-container">
+        <div class="progress" id="progress"></div>
+      </div>
+
+      <p class="question-number" id="questionNumber">
+        Question 1 of 5
+      </p>
+
+      <h2 class="question" id="question">
+        Question goes here
+      </h2>
+
+      <div class="options" id="options"></div>
+
+      <button class="next-btn" id="nextBtn" disabled>
+        Next Question →
+      </button>
+
+    </div>
+
+    <!-- Result Section -->
+    <div class="result" id="result">
+
+      <h2>🎉 Quiz Completed!</h2>
+
+      <p>Your Score</p>
+
+      <div class="score" id="score">
+        0/5
+      </div>
+
+      <p class="result-message" id="resultMessage">
+        Great job!
+      </p>
+
+      <button class="restart-btn" onclick="restartQuiz()">
+        🔄 Play Again
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <script>
+
+    const questions = [
+
+      {
+        question: "What is a good idea for a first date?",
+        options: [
+          "Going for coffee",
+          "Ignoring the person",
+          "Arguing all evening",
+          "Canceling at the last minute"
+        ],
+        answer: 0
+      },
+
+      {
+        question: "What is important during a date?",
+        options: [
+          "Listening to each other",
+          "Using your phone constantly",
+          "Talking only about yourself",
+          "Being rude"
+        ],
+        answer: 0
+      },
+
+      {
+        question: "Which place is usually good for a casual date?",
+        options: [
+          "Coffee shop",
+          "Busy office meeting",
+          "Exam hall",
+          "Airport security"
+        ],
+        answer: 0
+      },
+
+      {
+        question: "What should you do if you are running late?",
+        options: [
+          "Inform your date",
+          "Disappear",
+          "Turn off your phone",
+          "Pretend nothing happened"
+        ],
+        answer: 0
+      },
+
+      {
+        question: "What makes a date enjoyable?",
+        options: [
+          "Good conversation",
+          "Constant arguments",
+          "Being disrespectful",
+          "Ignoring each other"
+        ],
+        answer: 0
+      }
+
+    ];
+
+
+    let currentQuestion = 0;
+    let score = 0;
+    let selectedAnswer = null;
+
+
+    const questionElement =
+      document.getElementById("question");
+
+    const optionsElement =
+      document.getElementById("options");
+
+    const questionNumber =
+      document.getElementById("questionNumber");
+
+    const nextBtn =
+      document.getElementById("nextBtn");
+
+    const progress =
+      document.getElementById("progress");
+
+    const quiz =
+      document.getElementById("quiz");
+
+    const result =
+      document.getElementById("result");
+
+    const scoreElement =
+      document.getElementById("score");
+
+    const resultMessage =
+      document.getElementById("resultMessage");
+
+
+    function loadQuestion() {
+
+      selectedAnswer = null;
+
+      nextBtn.disabled = true;
+
+      const current = questions[currentQuestion];
+
+      questionNumber.innerText =
+        `Question ${currentQuestion + 1} of ${questions.length}`;
+
+      questionElement.innerText =
+        current.question;
+
+      optionsElement.innerHTML = "";
+
+
+      current.options.forEach((option, index) => {
+
+        const button = document.createElement("button");
+
+        button.classList.add("option");
+
+        button.innerText = option;
+
+        button.onclick = () => selectAnswer(button, index);
+
+        optionsElement.appendChild(button);
+
+      });
+
+
+      const progressWidth =
+        ((currentQuestion) / questions.length) * 100;
+
+      progress.style.width =
+        progressWidth + "%";
+
+    }
+
+
+    function selectAnswer(button, index) {
+
+      const allOptions =
+        document.querySelectorAll(".option");
+
+      allOptions.forEach(option => {
+        option.classList.remove("selected");
+      });
+
+      button.classList.add("selected");
+
+      selectedAnswer = index;
+
+      nextBtn.disabled = false;
+
+    }
+
+
+    nextBtn.addEventListener("click", () => {
+
+      if (selectedAnswer === null) {
+        return;
+      }
+
+      if (
+        selectedAnswer ===
+        questions[currentQuestion].answer
+      ) {
+        score++;
+      }
+
+      currentQuestion++;
+
+      if (currentQuestion < questions.length) {
+
+        loadQuestion();
+
+      } else {
+
+        showResult();
+
+      }
+
+    });
+
+
+    function showResult() {
+
+      quiz.style.display = "none";
+
+      result.style.display = "block";
+
+      scoreElement.innerText =
+        `${score}/${questions.length}`;
+
+      progress.style.width = "100%";
+
+
+      if (score === questions.length) {
+
+        resultMessage.innerText =
+          "Perfect! 💕 You are totally ready for the date!";
+
+      } else if (score >= 3) {
+
+        resultMessage.innerText =
+          "Great job! 😍 You know how to make a date fun.";
+
+      } else {
+
+        resultMessage.innerText =
+          "Nice try! 😊 Play again and improve your score.";
+
+      }
+
+    }
+
+
+    function restartQuiz() {
+
+      currentQuestion = 0;
+
+      score = 0;
+
+      quiz.style.display = "block";
+
+      result.style.display = "none";
+
+      loadQuestion();
+
+    }
+
+
+    loadQuestion();
+
+  </script>
+
+</body>
+</html>
